@@ -25,9 +25,9 @@ SupportedSMBIOS = [
     "MacBookAir6,2",
     "MacBookAir7,1",
     "MacBookAir7,2",
-    # "MacBookAir8,1",
-    # "MacBookAir8,2",
-    # "MacBookAir9,1",
+    "MacBookAir8,1",
+    "MacBookAir8,2",
+    "MacBookAir9,1",
     # MacBook Pro
     "MacBookPro4,1",
     "MacBookPro5,1",
@@ -57,11 +57,11 @@ SupportedSMBIOS = [
     "MacBookPro14,1",
     "MacBookPro14,2",
     "MacBookPro14,3",
-    # "MacBookPro15,1",
-    # "MacBookPro15,2",
-    # "MacBookPro15,3",
-    # "MacBookPro15,4",
-    # "MacBookPro16,3",
+    "MacBookPro15,1",
+    "MacBookPro15,2",
+    "MacBookPro15,3",
+    "MacBookPro15,4",
+    "MacBookPro16,3",
     # Mac Mini
     "Macmini3,1",
     "Macmini4,1",
@@ -71,7 +71,7 @@ SupportedSMBIOS = [
     "Macmini6,1",
     "Macmini6,2",
     "Macmini7,1",
-    # "Macmini8,1",
+    "Macmini8,1",
     # iMac
     "iMac7,1",
     "iMac8,1",
@@ -107,7 +107,7 @@ SupportedSMBIOS = [
     "Xserve2,1",
     "Xserve3,1",
     # iMac Pro
-    # "iMacPro1,1",
+    "iMacPro1,1",
 ]
 
 # Audio
