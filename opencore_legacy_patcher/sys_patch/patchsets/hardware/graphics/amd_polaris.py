@@ -2,8 +2,6 @@
 amd_polaris.py: AMD Polaris detection
 """
 
-from .amd_legacy_gcn import AMDLegacyGCN
-
 from ..base import BaseHardware, HardwareVariant, HardwareVariantGraphicsSubclass
 
 from ...base import PatchType
@@ -76,13 +74,6 @@ class AMDPolaris(BaseHardware):
         Model specific patches
         """
 
-        # For MacBookPro13,3 missing framebuffers (ex. 'ATY,Berbice')
-        if self._computer.real_model in ["MacBookPro13,3"]:
-            # Since dropped at the same time, we can use the same patches
-            result = AMDLegacyGCN(self._xnu_major, self._xnu_minor, self._os_build, self._constants)._model_specific_patches()
-            # Have to rename 'AMD Legacy GCN' to 'AMD Polaris' for model detection
-            return {"AMD Polaris": result["AMD Legacy GCN"]}
-
         # For MacBookPro14,3 (and other AMD dGPUs that no longer function in Sonoma)
         # iMac18,2/3 still function with the generic framebuffer, however if issues arise
         # we'll downgrade them as well.
@@ -102,23 +93,34 @@ class AMDPolaris(BaseHardware):
                 },
             }
 
-        # Assuming non-AVX2.0 CPUs
-        # Note missing framebuffers are not restored (ex. 'ATY,Berbice')
-        metal_driver_source = self._resolve_gcn_skylake_metal_drivers() or (
+        metal_driver_source = self._resolve_polaris_skylake_metal_drivers() or (
             "12.5-25" if self._xnu_major >= os_data.tahoe else "12.5" if self._xnu_major < os_data.sequoia else "12.5-24"
         )
+
+        extensions = {
+            "AMDRadeonX4000.kext":           self._resolve_monterey_framebuffers(),
+            "AMDRadeonX4000HWServices.kext": "12.5",
+            "AMDRadeonVADriver2.bundle":     "12.5",
+            "AMDRadeonX4000GLDriver.bundle": "12.5",
+            "AMDMTLBronzeDriver.bundle":     metal_driver_source,
+            "AMDShared.bundle":              "12.5-GCN-25" if self._xnu_major >= os_data.tahoe else "12.5",
+        }
+        if self._computer.real_model == "MacBookPro13,3":
+            extensions.update({
+                "AMD7000Controller.kext":    "12.5",
+                "AMD8000Controller.kext":    "12.5",
+                "AMD9000Controller.kext":    "12.5",
+                "AMD9500Controller.kext":    "12.5",
+                "AMD10000Controller.kext":   "12.5",
+                "AMDFramebuffer.kext":       "12.5" if self._xnu_float < self.macOS_13_3 else "12.5-GCN",
+                "AMDSupport.kext":           "12.5",
+                "AMDRadeonVADriver.bundle":  "12.5",
+            })
 
         return {
             "AMD Polaris": {
                 PatchType.OVERWRITE_SYSTEM_VOLUME: {
-                    "/System/Library/Extensions": {
-                        "AMDRadeonX4000.kext":           self._resolve_monterey_framebuffers(),
-                        "AMDRadeonX4000HWServices.kext": "12.5",
-                        "AMDRadeonVADriver2.bundle":     "12.5",
-                        "AMDRadeonX4000GLDriver.bundle": "12.5",
-                        "AMDMTLBronzeDriver.bundle":     metal_driver_source,
-                        "AMDShared.bundle":              "12.5-GCN-25" if self._xnu_major >= os_data.tahoe else "12.5",
-                    },
+                    "/System/Library/Extensions": extensions,
                 },
             },
         }

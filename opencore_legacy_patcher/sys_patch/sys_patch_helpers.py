@@ -125,28 +125,32 @@ class SysPatchHelpers:
         return False
 
 
-    def disable_window_server_caching(self):
+    def clear_amd_shader_caches(self, drivers: set[str]) -> None:
         """
-        Disable WindowServer's asset caching
-
-        On legacy GCN GPUs, the WindowServer cache generated creates
-        corrupted Opaque shaders.
-
-        To work-around this, we disable WindowServer caching
-        And force macOS into properly generating the Opaque shaders
+        Clear preexisting AMD shader caches
+        
+        The newer shaders on disk do not work with Monterey's shader format
+        and will crash the MTLDriver, delete them so that we can generate
+        them for the Monterey drivers
         """
-
-        if self.constants.detected_os < os_data.os_data.ventura:
+        groups = {
+            "AMDMTLBronzeDriver.bundle":      "400[0-5]",
+            "AMDRadeonX5000MTLDriver.bundle": "500[0-2]",
+            "AMDRadeonX6000MTLDriver.bundle": "600[0-5]",
+        }
+        architectures = "|".join(group for driver, group in groups.items() if driver in drivers)
+        if not architectures:
             return
-
-        logging.info("Disabling WindowServer Caching")
-        # Invoke via 'bash -c' to resolve pathing
-        subprocess_wrapper.run_as_root(["/bin/bash", "-c", "/bin/rm -rf /private/var/folders/*/*/*/WindowServer/com.apple.WindowServer"])
-        # Disable writing to WindowServer folder
-        subprocess_wrapper.run_as_root(["/bin/bash", "-c", "/usr/bin/chflags uchg /private/var/folders/*/*/*/WindowServer"])
-        # Reference:
-        #   To reverse write lock:
-        #   'chflags nouchg /private/var/folders/*/*/*/WindowServer'
+        logging.info("Clearing AMD Metal shader caches")
+        result = subprocess_wrapper.run_as_root([
+            "/usr/bin/find", "-P", "-E", "/private/var/folders",
+            "-maxdepth", "9", "-type", "f",
+            "-regex", f".*/C/([^/]+/)*com[.]apple[.]metal/16777236_({architectures})/functions[.](data|list)",
+            "-delete",
+        ], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if result.returncode != 0:
+            logging.warning("Could not clear all AMD shader caches")
+            subprocess_wrapper.log(result)
 
 
     def install_rsr_repair_binary(self):

@@ -6,12 +6,8 @@ from ..base import BaseHardware, HardwareVariant, HardwareVariantGraphicsSubclas
 
 from ...base import PatchType
 
-from ...shared_patches.monterey_gva    import MontereyGVA
-from ...shared_patches.monterey_opencl import MontereyOpenCL
-from ...shared_patches.tahoe_graphics  import TahoeGraphics
-from ...shared_patches.amd_opencl      import AMDOpenCL
-
-from .....constants  import Constants
+from ...shared_patches.amd_opencl import AMDOpenCL
+from ...shared_patches.monterey_gva import MontereyGVA
 from .....detections import device_probe
 
 from .....datasets.os_data import os_data
@@ -19,9 +15,11 @@ from .....datasets.os_data import os_data
 
 class AMDLegacyGCN(BaseHardware):
 
-    def __init__(self, xnu_major, xnu_minor, os_build, global_constants: Constants) -> None:
-        super().__init__(xnu_major, xnu_minor, os_build, global_constants)
 
+    @property
+    def _extended(self) -> bool:
+        # in Ventura and newer, user space bundles are compiled for x86_64h, which is unusable on non-AVX2
+        return "AVX2" not in self._computer.cpu.leafs
 
     def name(self) -> str:
         """
@@ -65,64 +63,72 @@ class AMDLegacyGCN(BaseHardware):
 
 
     def requires_kernel_debug_kit(self) -> bool:
-        """
-        Apple no longer provides standalone kexts in the base OS
-        """
-        return self._xnu_major >= os_data.ventura.value
+        return not self.native_os()
 
+
+    def requires_unpatch(self, oclp_plist: dict) -> bool:
+        # new slim architecture needs userspace to be preserved
+        if self._extended:
+            return False
+        old = oclp_plist.get("AMD Legacy GCN", {}).get(PatchType.OVERWRITE_SYSTEM_VOLUME, {})
+        return "AMD Legacy GCN Extended" in oclp_plist or "AMDMTLBronzeDriver.bundle" in old.get("/System/Library/Extensions", {})
+
+    def _x4000_abi(self) -> str:
+        if self._xnu_major == os_data.ventura:
+            return "22"
+        if self._xnu_major == os_data.sonoma and self._xnu_minor < 4:
+            return "23"
+        return "23.4"
 
     def _model_specific_patches(self) -> dict:
         """
         Model specific patches
         """
-        bronze_bundle_source = self._resolve_gcn_skylake_metal_drivers() or (
-            "12.5-25" if self._xnu_major >= os_data.tahoe else "12.5-24" if self._xnu_major >= os_data.sequoia else "12.5"
-        )
+        # AMD never actually removed GCN 1-3 support from Bronze and OpenGL, so keep them stock
+        extensions = {
+            "AMD7000Controller.kext":        "12.7.6",
+            "AMD8000Controller.kext":        "12.7.6",
+            "AMD9000Controller.kext":        "12.7.6",
+            "AMD9500Controller.kext":        "12.7.6",
+            "AMD10000Controller.kext":       "12.7.6",
+            "AMDRadeonX4000HWServices.kext": "12.7.6",
+            "AMDFramebuffer.kext":           "12.7.6" if self._xnu_float < self.macOS_13_3 else "12.7.6-GCN",
+            "AMDSupport.kext":               "12.7.6",
 
-        return {
-            "AMD Legacy GCN": {
-                PatchType.OVERWRITE_SYSTEM_VOLUME: {
-                    "/System/Library/Extensions": {
-                        "AMD7000Controller.kext":        "12.5",
-                        "AMD8000Controller.kext":        "12.5",
-                        "AMD9000Controller.kext":        "12.5",
-                        "AMD9500Controller.kext":        "12.5",
-                        "AMD10000Controller.kext":       "12.5",
-                        "AMDRadeonX4000.kext":           self._resolve_monterey_framebuffers(),
-                        "AMDRadeonX4000HWServices.kext": "12.5",
-                        "AMDFramebuffer.kext":           "12.5" if self._xnu_float < self.macOS_13_3 else "12.5-GCN",
-                        "AMDSupport.kext":               "12.5",
+            "AMDRadeonVADriver.bundle":      "12.7.6" if self._extended else "12.7.6-GCN",
+            "AMDRadeonVADriver2.bundle":     "12.7.6" if self._extended else "12.7.6-GCN",
+        }
+        overwrite = {"/System/Library/Extensions": extensions}
+        if self._xnu_major >= os_data.tahoe:
+            # AMDShared crashes in glass shader?
+            overwrite["/System/Library/PrivateFrameworks/RenderBox.framework/Versions/A/Resources"] = {
+                "default.metallib": "26.7.4-GCN",
+            }
 
-                        "AMDRadeonVADriver.bundle":      "12.5",
-                        "AMDRadeonVADriver2.bundle":     "12.5",
-                        "AMDRadeonX4000GLDriver.bundle": "12.5",
-                        "AMDMTLBronzeDriver.bundle":     bronze_bundle_source,
-                        "AMDShared.bundle":              "12.5-GCN-25" if self._xnu_major >= os_data.tahoe else "12.5",
-                    },
+        patches = {"AMD Legacy GCN": {PatchType.OVERWRITE_SYSTEM_VOLUME: overwrite}}
+        if not self._extended:
+            extensions["AMDRadeonX4000.kext"] = f"12.7.6-{self._x4000_abi()}"
+            return patches
+
+        patches["AMD Legacy GCN Extended"] = {
+            PatchType.OVERWRITE_SYSTEM_VOLUME: {
+                "/System/Library/Extensions": {
+                    "AMDRadeonX4000.kext":           f"12.7.6-GCN-Extended-{self._x4000_abi()}",
+                    "AMDMTLBronzeDriver.bundle":     f"12.7.6-GCN-Extended-{self._xnu_major}",
+                    "AMDShared.bundle":              f"12.7.6-GCN-Extended-{22 if self._xnu_major == os_data.ventura else 23}",
+                    "AMDRadeonX4000GLDriver.bundle": "12.7.6",
                 },
             },
         }
+        return patches
 
 
     def patches(self) -> dict:
-        """
-        Patches for AMD Legacy GCN GPUs
-        """
-        if self.native_os() is True:
+        if self.native_os():
             return {}
 
-        _base = {}
-
-        # AMD GCN and newer GPUs can still use the native GVA stack
-        _base.update({
-            **MontereyGVA(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).revert_patches(),
-        })
-
-        _base.update({
-            **MontereyOpenCL(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches(),
-            **AMDOpenCL(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches(),
-            **TahoeGraphics(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches(),
-            **self._model_specific_patches(),
-        })
-
-        return _base
+        patches = MontereyGVA(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).revert_patches()
+        if self._extended:
+            patches.update(AMDOpenCL(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches())
+        patches.update(self._model_specific_patches())
+        return patches

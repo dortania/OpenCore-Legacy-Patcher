@@ -464,8 +464,13 @@ class PatchSysVolume:
                         logging.info(f"- Running Process:\n{process}")
                         subprocess_wrapper.run_and_verify(process, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=True)
 
-        if any(x in required_patches for x in ["AMD Legacy GCN", "AMD Legacy Polaris", "AMD Legacy Vega"]):
-            sys_patch_helpers.SysPatchHelpers(self.constants).disable_window_server_caching()
+        if "AVX2" not in self.constants.computer.cpu.leafs:
+            drivers = {
+                name
+                for patch in required_patches.values()
+                for name in patch.get(PatchType.OVERWRITE_SYSTEM_VOLUME, {}).get("/System/Library/Extensions", {})
+            }
+            sys_patch_helpers.SysPatchHelpers(self.constants).clear_amd_shader_caches(drivers)
 
         self._write_patchset(required_patches)
 
