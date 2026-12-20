@@ -8,7 +8,6 @@ from ...base import PatchType
 
 from ...shared_patches.monterey_gva    import MontereyGVA
 from ...shared_patches.monterey_opencl import MontereyOpenCL
-from ...shared_patches.tahoe_graphics  import TahoeGraphics
 
 from .....constants  import Constants
 from .....detections import device_probe
@@ -60,21 +59,41 @@ class IntelBroadwell(BaseHardware):
         return self._xnu_major < os_data.ventura.value
 
 
+    def requires_unpatch(self, oclp_plist: dict) -> bool:
+        if self._xnu_major < os_data.tahoe or "Tahoe Graphics" not in oclp_plist:
+            return False
+        old = oclp_plist.get("Intel Broadwell", {}).get(PatchType.OVERWRITE_SYSTEM_VOLUME, {})
+        return old.get("/System/Library/Extensions", {}).get("AppleIntelBDWGraphicsMTLDriver.bundle") == "12.5-25"
+
+
     def _model_specific_patches(self) -> dict:
         """
         Model specific patches
         """
+        if self._xnu_major == os_data.ventura:
+            accelerator, framebuffer = "12.7.6-22", "12.7.6"
+        elif self._xnu_major == os_data.sonoma and self._xnu_minor < 4:
+            accelerator = framebuffer = "12.7.6-23"
+        else:
+            accelerator = framebuffer = "12.7.6-23.4"
+
+        metal_driver = "12.7.6-31001"
+        if self._xnu_major >= os_data.tahoe:
+            metal_driver = "12.7.6-31001-25"
+        elif self._xnu_major == os_data.sequoia:
+            metal_driver = "12.7.6-31001-24"
+
         return {
             "Intel Broadwell": {
                 PatchType.OVERWRITE_SYSTEM_VOLUME: {
                     "/System/Library/Extensions": {
-                        "AppleIntelBDWGraphics.kext":            self._resolve_monterey_framebuffers(),
-                        "AppleIntelBDWGraphicsFramebuffer.kext": self._resolve_monterey_framebuffers(),
-                        "AppleIntelBDWGraphicsGLDriver.bundle":  "12.5",
-                        "AppleIntelBDWGraphicsMTLDriver.bundle": "12.5-25" if self._xnu_major >= os_data.tahoe else "12.5-22" if self._xnu_major < os_data.sequoia else "12.5-24",
-                        "AppleIntelBDWGraphicsVADriver.bundle":  "12.5",
-                        "AppleIntelBDWGraphicsVAME.bundle":      "12.5",
-                        "AppleIntelGraphicsShared.bundle":       "12.5",
+                        "AppleIntelBDWGraphics.kext":            accelerator,
+                        "AppleIntelBDWGraphicsFramebuffer.kext": framebuffer,
+                        "AppleIntelBDWGraphicsGLDriver.bundle":  "12.7.6",
+                        "AppleIntelBDWGraphicsMTLDriver.bundle": metal_driver,
+                        "AppleIntelBDWGraphicsVADriver.bundle":  "12.7.6",
+                        "AppleIntelBDWGraphicsVAME.bundle":      "12.7.6",
+                        "AppleIntelGraphicsShared.bundle":       "12.7.6",
                     },
                 },
             },
@@ -91,6 +110,5 @@ class IntelBroadwell(BaseHardware):
         return {
             **MontereyGVA(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches(),
             **MontereyOpenCL(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches(),
-            **TahoeGraphics(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches(),
             **self._model_specific_patches(),
         }

@@ -161,8 +161,6 @@ class BaseHardware(BasePatchset):
     def _resolve_monterey_framebuffers(self) -> str:
         """
         Resolve patchset directory for framebuffers last supported in Monterey:
-        - AppleIntelBDWGraphics.kext
-        - AppleIntelBDWGraphicsFramebuffer.kext
         - AppleIntelFramebufferAzul.kext
         - AppleIntelHD5000Graphics.kext
         - AppleIntelSKLGraphics.kext
