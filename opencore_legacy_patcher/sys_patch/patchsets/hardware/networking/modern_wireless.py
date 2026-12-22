@@ -2,8 +2,6 @@
 modern_wireless.py: Modern Wireless detection
 """
 
-import packaging.version
-
 from ..base import BaseHardware, HardwareVariant
 
 from ...base import PatchType
@@ -24,7 +22,7 @@ class ModernWireless(BaseHardware):
         """
         Display name for end users
         """
-        return f"{self.hardware_variant()}: Modern Wireless"
+        return f"{self.hardware_variant()}: Modern Wireless Coexistence"
 
 
     def present(self) -> bool:
@@ -35,8 +33,8 @@ class ModernWireless(BaseHardware):
             self._computer.wifi.chipset in [
                 device_probe.Broadcom.Chipsets.AirPortBrcm4360,
                 device_probe.Broadcom.Chipsets.AirportBrcmNIC,
-                # We don't officially support this chipset, however we'll throw a bone to hackintosh users
-                device_probe.Broadcom.Chipsets.AirPortBrcmNICThirdParty,
+                # they don't have coexistence
+                #device_probe.Broadcom.Chipsets.AirPortBrcmNICThirdParty,
             ]
         )
 
@@ -56,73 +54,31 @@ class ModernWireless(BaseHardware):
 
 
     def requires_unpatch(self, oclp_plist: dict) -> bool:
-        if not oclp_plist.keys():
-             return False
-         
-        installed_version = packaging.version.parse(oclp_plist["OpenCore Legacy Patcher"])
+        return any(patch in oclp_plist for patch in (
+            "Modern Wireless",
+            "Modern Wireless Common",
+            "Modern Wireless Extended",
+            "Legacy Wireless",
+            "Legacy Wireless Extended",
+        ))
 
-        if installed_version <= packaging.version.parse("2.4.0"): 
-            return True
-
-        return False
-
-
-    def _patches_modern_wireless_common_extended(self) -> dict:
-        """
-        Extended modern wireless patches
-        """
-        if self._xnu_major > os_data.sonoma:
-            return {}
-
-        return {
-            "Modern Wireless Extended": {
-                PatchType.OVERWRITE_SYSTEM_VOLUME: {
-                    "/usr/libexec": {
-                        "airportd": f"13.7.2-{self._xnu_major}",
-                    },
-                },
-                PatchType.MERGE_SYSTEM_VOLUME: {
-                    "/System/Library/Frameworks": {
-                        "CoreWLAN.framework": f"13.7.2-{self._xnu_major}",
-                    },
-                    "/System/Library/PrivateFrameworks": {
-                        "CoreWiFi.framework":  f"13.7.2-{self._xnu_major}",
-                    },
-                },
-            },
-        }
-
-
-    def _patches_modern_wireless_common(self) -> dict:
-        """
-        Common modern wireless patches
-        """
-        return {
-            "Modern Wireless Common": {
-                PatchType.OVERWRITE_SYSTEM_VOLUME: {
-                    "/usr/libexec": {
-                        "wifip2pd": f"13.7.2-{self._xnu_major}",
-                    },
-                },
-                PatchType.MERGE_SYSTEM_VOLUME: {
-                    "/System/Library/PrivateFrameworks": {
-                        "IO80211.framework":        f"13.7.2-{self._xnu_major}",
-                        "WiFiPeerToPeer.framework": f"13.7.2-{self._xnu_major}",
-                    },
-                },
-            },
-        }
 
     def patches(self) -> dict:
         """
-        Dictionary of patches
+        Extended modern wireless patches
         """
-        if self.native_os() is True:
+        if self._xnu_major < os_data.sequoia:
             return {}
 
         return {
-            **self._patches_modern_wireless_common(),
-            **self._patches_modern_wireless_common_extended(),
+            "Modern Wireless Coexistence": {
+                PatchType.OVERWRITE_DATA_VOLUME: {
+                    "/Library/PrivilegedHelperTools": {
+                        "legacycoexd": "LegacyWiFi",
+                    },
+                    "/Library/LaunchDaemons": {
+                        "org.oclp.legacycoexd.plist": "LegacyWiFi",
+                    },
+                },
+            },
         }
-
-        return _base

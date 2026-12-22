@@ -403,7 +403,7 @@ class HardwarePatchsetDetection:
             logging.info("Network patches are already applied, requiring network connection")
             return requirements, device_properties
 
-        if not any([key.startswith("Networking:") for key in device_properties.keys()]):
+        if "Networking: Legacy Wireless" not in device_properties:
             logging.info("Network patches are not applicable, requiring network connection")
             return requirements, device_properties
 
@@ -473,6 +473,8 @@ class HardwarePatchsetDetection:
         # Second pass to determine requirements
         for item in present_hardware:
             item: BaseHardware
+            if isinstance(item, modern_wireless.ModernWireless) and not item.patches():
+                continue
             device_properties[item.name()] = True
 
             if item.name() == "Graphics: Nvidia Web Drivers":

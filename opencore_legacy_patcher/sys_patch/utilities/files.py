@@ -30,7 +30,7 @@ def install_new_file(source_folder: Path, destination_folder: Path, file_name: s
     file_name_str = str(file_name)
 
     if not Path(destination_folder).exists():
-        logging.info(f"  - Skipping {file_name}, cannot locate {source_folder}")
+        logging.info(f"  - Skipping {file_name}, cannot locate {destination_folder}")
         return
 
     if method in [PatchType.MERGE_SYSTEM_VOLUME, PatchType.MERGE_DATA_VOLUME]:
@@ -80,7 +80,9 @@ def fix_permissions(destination_file: Path) -> None:
     Fix file permissions for a given file or directory
     """
 
-    chmod_args = ["/bin/chmod",      "-Rf", "755", destination_file]
+    # required for launchd
+    mode = "644" if Path(destination_file).parent.name == "LaunchDaemons" and Path(destination_file).suffix == ".plist" else "755"
+    chmod_args = ["/bin/chmod",      "-Rf", mode, destination_file]
     chown_args = ["/usr/sbin/chown", "-Rf", "root:wheel", destination_file]
     if not Path(destination_file).is_dir():
         # Strip recursive arguments
