@@ -94,6 +94,10 @@ class KernelCacheSupport:
         plist_path = Path(Path(source_folder_path) / Path(install_file) / Path("Contents/Info.plist"))
         plist_data = plistlib.load((plist_path).open("rb"))
 
+        # This is ugly, but the stub AppleHDA with HAL must stay in SLE
+        if install_file == "AppleHDA.kext" and self.detected_os >= os_data.os_data.tahoe and "CFBundleExecutable" not in plist_data:
+            return destination_folder_path
+
         # Check if we need to update the 'OSBundleRequired' entry
         if not plist_data["CFBundleIdentifier"].startswith("com.apple."):
             return updated_install_location

@@ -235,7 +235,8 @@ class BuildSupport:
             "AirPortAtheros40.kext",
             "AppleAirPortBrcm43224.kext",
             "AirPortBrcm4360_Injector.kext",
-            "AirPortBrcmNIC_Injector.kext"
+            "AirPortBrcmNIC_Injector.kext",
+            "AppleMikeyDriver.kext"
         ]
         for kext in Path(self.constants.opencore_release_folder / Path("EFI/OC/Kexts")).glob("*.kext"):
             for plugin in Path(kext / "Contents/PlugIns/").glob("*.kext"):

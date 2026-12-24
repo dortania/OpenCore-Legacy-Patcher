@@ -320,8 +320,30 @@ class BuildGraphicsAudio:
         Audio Handler
         """
 
+        # Audio for macOS Tahoe. This sucks, thanks Apple
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleALC.kext", self.constants.applealc_version, self.constants.applealc_path)
+        support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleALC.kext")["MinKernel"] = "25.0.0"
+
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("IOAudioFamily.kext", self.constants.ioaudiofamily_version, self.constants.ioaudiofamily_path)
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleAudioClockLibs.kext", self.constants.appleaudioclocklibs_version, self.constants.appleaudioclocklibs_path)
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleUSBAudio.kext", self.constants.appleusbaudio_version, self.constants.appleusbaudio_path)
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AudioAUUC.kext", self.constants.audioauuc_version, self.constants.audioauuc_path)
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleGFXHDA.kext", self.constants.applegfxhda_version, self.constants.applegfxhda_path)
+
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AOGraphicsFamily.kext", self.constants.iographicsfamily_version, self.constants.iographicsfamily_path)
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AONDRVSupport.kext", self.constants.iondrvsupport_version, self.constants.iondrvsupport_path)
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AecLib.kext", self.constants.veclib_version, self.constants.veclib_path)
+
+        support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleHDA.kext", self.constants.applehda_version, self.constants.applehda_path)
+        support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleHDA.kext/Contents/PlugIns/IOHDAFamily.kext")["Enabled"] = True
+        support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleHDA.kext/Contents/PlugIns/AppleHDAController.kext")["Enabled"] = True
+        support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleHDA.kext/Contents/PlugIns/DspFuncLib.kext")["Enabled"] = True
+        support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleHDA.kext/Contents/PlugIns/AppleHDAHardwareConfigDriver.kext")["Enabled"] = True
+
+
         if (self.model in model_array.LegacyAudio or self.model in model_array.MacPro) and self.constants.set_alc_usage is True:
             support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleALC.kext", self.constants.applealc_version, self.constants.applealc_path)
+            support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleALC.kext")["MinKernel"] = "18.0.0"
 
         # Audio Patch
         if self.constants.set_alc_usage is True:
@@ -348,9 +370,11 @@ class BuildGraphicsAudio:
                             "use-layout-id": 1,
                         }
                     support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleALC.kext", self.constants.applealc_version, self.constants.applealc_path)
+                    support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleALC.kext")["MinKernel"] = "18.0.0"
             elif (self.model.startswith("MacPro") and self.model != "MacPro6,1") or self.model.startswith("Xserve"):
                 # Used to enable Audio support for non-standard dGPUs
                 support.BuildSupport(self.model, self.constants, self.config).enable_kext("AppleALC.kext", self.constants.applealc_version, self.constants.applealc_path)
+                support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleALC.kext")["MinKernel"] = "18.0.0"
 
         # Due to regression in AppleALC 1.6.4+, temporarily use 1.6.3 and set override
         if support.BuildSupport(self.model, self.constants, self.config).get_kext_by_bundle_path("AppleALC.kext")["Enabled"] is True:
