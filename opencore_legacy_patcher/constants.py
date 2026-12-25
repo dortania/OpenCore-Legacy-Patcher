@@ -14,7 +14,7 @@ class Constants:
     def __init__(self) -> None:
         # Patcher Versioning
         self.patcher_version:                 str = "3.0.0"  # OpenCore-Legacy-Patcher
-        self.patcher_support_pkg_version:     str = "2.0.13"  # PatcherSupportPkg
+        self.patcher_support_pkg_version:     str = "2.0.12"  # PatcherSupportPkg
         self.copyright_date:                  str = "Copyright © 2020-2026 Dortania and OpenCore Legacy Patcher contributors"
         self.patcher_name:                    str = "OpenCore Legacy Patcher"
 
@@ -78,12 +78,6 @@ class Constants:
         self.apple_spi_version:     str = "1.0.0"  #  AppleHSSPISupport   (14.4 Beta 1)
         self.apple_spi_hid_version: str = "1.0.0"  #  AppleHSSPIHIDDriver (14.4 Beta 1)
         self.kernel_relay_version:  str = "1.0.0"  #  KernelRelayHost (15.0 Beta 3)
-        self.appleaudioclocklibs_version: str = "1.0.0"
-        self.applegfxhda_version: str = "1.0.0"
-        self.applehda_version: str = "1.0.0"
-        self.appleusbaudio_version: str = "1.0.0"
-        self.audioauuc_version: str = "1.0.0"
-        self.ioaudiofamily_version: str = "1.0.0"
 
         ## Apple - Dortania Modified
         self.bcm570_version:           str = "1.0.2"  # CatalinaBCM5701Ethernet
@@ -99,9 +93,6 @@ class Constants:
 
         ## Apple - Jazzzny Modified
         self.aquantia_version: str = "1.1.0"  # AppleEthernetAbuantiaAqtion
-        self.veclib_version: str = "1.0.0"
-        self.iographicsfamily_version: str = "1.0.0"
-        self.iondrvsupport_version: str = "1.0.0"
 
         ## Dortania
         ## https://github.com/dortania
@@ -691,42 +682,6 @@ class Constants:
     @property
     def fw_bus_path(self):
         return self.payload_kexts_path / Path(f"FireWire/IOFireWireSerialBusProtocolTransport-v{self.fw_kext}.zip")
-
-    @property
-    def veclib_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AecLib-v{self.veclib_version}.zip")
-
-    @property
-    def iographicsfamily_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AOGraphicsFamily-v{self.iographicsfamily_version}.zip")
-
-    @property
-    def iondrvsupport_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AONDRVSupport-v{self.iondrvsupport_version}.zip")
-
-    @property
-    def appleaudioclocklibs_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AppleAudioClockLibs-v{self.appleaudioclocklibs_version}.zip")
-
-    @property
-    def applegfxhda_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AppleGFXHDA-v{self.applegfxhda_version}.zip")
-
-    @property
-    def applehda_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AppleHDA-v{self.applehda_version}.zip")
-
-    @property
-    def appleusbaudio_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AppleUSBAudio-v{self.appleusbaudio_version}.zip")
-
-    @property
-    def audioauuc_path(self):
-        return self.payload_kexts_path / Path(f"Misc/AudioAUUC-v{self.audioauuc_version}.zip")
-
-    @property
-    def ioaudiofamily_path(self):
-        return self.payload_kexts_path / Path(f"Misc/IOAudioFamily-v{self.ioaudiofamily_version}.zip")
 
     @property
     def usb_maps_path(self):

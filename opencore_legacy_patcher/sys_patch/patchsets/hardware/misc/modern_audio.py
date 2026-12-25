@@ -27,7 +27,7 @@ class ModernAudio(BaseHardware):
 
     def present(self) -> bool:
         model_data = smbios_data.smbios_dictionary.get(self._computer.real_model)
-        return model_data is not None and model_data.get("SecureBootModel", "Default") is None and not self._computer.real_model in ["iMac7,1", "iMac8,1"]
+        return model_data is not None and model_data.get("SecureBootModel", "Default") is None
 
 
     def native_os(self) -> bool:
@@ -51,6 +51,10 @@ class ModernAudio(BaseHardware):
         return HardwareVariant.MISCELLANEOUS
 
 
+    def requires_kernel_debug_kit(self) -> bool:
+        return self._xnu_major >= os_data.tahoe.value
+
+
     def _modern_audio_patches(self) -> dict:
         """
         Patches for Modern Audio
@@ -59,7 +63,7 @@ class ModernAudio(BaseHardware):
             "Modern Audio": {
                 PatchType.OVERWRITE_SYSTEM_VOLUME: {
                     "/System/Library/Extensions": {
-                        "AppleHDA.kext":      "26.0 Beta 1-Stub", # Stub HDA with just its HAL, resources, and minimal info.plist
+                        "AppleHDA.kext":      "26.0 Beta 1",
                     },
                 },
             },
