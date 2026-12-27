@@ -1196,7 +1196,7 @@ class broadcom_ids:
     AppleAirPortBrcm43224 = [
         # AppleAirPortBrcm43224 IDs
         0x4311,  # BCM4311 - never used by Apple
-        0x4312,  # BCM4311 - never used by Apple
+        0x4312,  # BCM4311 (BCM94311MCAG)
         0x4313,  # BCM4311 - never used by Apple
         0x4318,  # BCM4318 - never used by Apple
         0x4319,  # BCM4318 - never used by Apple
