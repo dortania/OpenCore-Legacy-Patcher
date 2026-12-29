@@ -47,6 +47,8 @@ class LegacyMetal3802(BaseSharedPatchSet):
         # readd the 3802 path to MTLCompilerService
         overwrite = {
             "/System/Library/Frameworks/Metal.framework/Versions/A/XPCServices": {"MTLCompilerService.xpc": source},
+            # Chromium 152 and newer turn down Macs from before 2016, this answers their check
+            "/System/Library/Frameworks/ForceFeedback.framework/Versions/A": {"ForceFeedback": "LegacyMetal"},
         }
 
         # readd the 3802 GPUCompiler and MTLCompiler libraries

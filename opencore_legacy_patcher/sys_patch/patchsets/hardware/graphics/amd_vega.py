@@ -86,6 +86,8 @@ class AMDVega(BaseHardware):
 
                         "AMDShared.bundle":               "12.5-25" if self._xnu_major >= os_data.tahoe else "12.5",
                     },
+                    # Chromium 152 and newer turn down Macs from before 2016, this answers their check
+                    "/System/Library/Frameworks/ForceFeedback.framework/Versions/A": {"ForceFeedback": "LegacyMetal"},
                 },
             },
         }
