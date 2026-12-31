@@ -289,6 +289,30 @@
 				<key>Skip</key>
 				<integer>0</integer>
 			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>Comment</key>
+				<string>Rename DefaultBackgroundColor to NotThisTimeBooterColor</string>
+				<key>Count</key>
+				<integer>0</integer>
+				<key>Enabled</key>
+				<true/>
+				<key>Find</key>
+				<data>RABlAGYAYQB1AGwAdABCAGEAYwBrAGcAcgBvAHUAbgBkAEMAbwBsAG8Acg==</data>
+				<key>Identifier</key>
+				<string>Apple</string>
+				<key>Limit</key>
+				<integer>0</integer>
+				<key>Mask</key>
+				<data></data>
+				<key>Replace</key>
+				<data>TgBvAHQAVABoAGkAcwBUAGkAbQBlAEIAbwBvAHQAZQByAEMAbwBsAG8Acg==</data>
+				<key>ReplaceMask</key>
+				<data></data>
+				<key>Skip</key>
+				<integer>0</integer>
+			</dict>
 		</array>
 		<key>Quirks</key>
 		<dict>
@@ -2540,37 +2564,21 @@
 				<key>Enabled</key>
 				<false/>
 				<key>Find</key>
-				<data>
-				VUiJ5UFXQVZBVFNIictBidZJifdJifxIi4fIAAAASIt4SOgAAAAASYuEJMgAAAD2QGgB
-				dBGxAYiIsAAAAESJsLQAAACIC0iLeEjoAAAAAEiLBQAAAABMiedMif5EifJIidlbQVxB
-				XkFfXf+gGAQAAA==
-				</data>
+				<data>VUiJ5UFXQVZBVFNIictBidZJifdJifxIi4fIAAAASIt4SOgAAAAASYuEJMgAAAD2QGgBdBGxAYiIsAAAAESJsLQAAACIC0iLeEjoAAAAAEiLBQAAAABMiedMif5EifJIidlbQVxBXkFfXf+gGAQAAA==</data>
 				<key>Identifier</key>
 				<string>com.apple.iokit.IOHIDFamily</string>
 				<key>Limit</key>
 				<integer>112</integer>
 				<key>Mask</key>
-				<data>
-				//////////////////////////////////////////////8AAAAA////////////////
-				////////////////////////////////AAAAAP///wAAAAD/////////////////////
-				/////////////w==
-				</data>
+				<data>//////////////////////////////////////////////8AAAAA////////////////////////////////////////////////AAAAAP///wAAAAD//////////////////////////////////w==</data>
 				<key>MaxKernel</key>
 				<string>25.99.99</string>
 				<key>MinKernel</key>
 				<string>25.0.0</string>
 				<key>Replace</key>
-				<data>
-				AAAAAAAAAAAAAAAAAAAAAAAAAAAAAADrNpCQkJCQAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-				AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-				AAAAAAAAAAAAAA==
-				</data>
+				<data>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAADrNpCQkJCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==</data>
 				<key>ReplaceMask</key>
-				<data>
-				AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAA
-				AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-				AAAAAAAAAAAAAA==
-				</data>
+				<data>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==</data>
 				<key>Skip</key>
 				<integer>0</integer>
 			</dict>
@@ -2586,29 +2594,21 @@
 				<key>Enabled</key>
 				<false/>
 				<key>Find</key>
-				<data>
-				iwUAAAAA/8hBOcR1AA==
-				</data>
+				<data>iwUAAAAA/8hBOcR1AA==</data>
 				<key>Identifier</key>
 				<string>kernel</string>
 				<key>Limit</key>
 				<integer>256</integer>
 				<key>Mask</key>
-				<data>
-				//cAAAAA//7///f/AA==
-				</data>
+				<data>//cAAAAA//7///f/AA==</data>
 				<key>MaxKernel</key>
 				<string>25.99.99</string>
 				<key>MinKernel</key>
 				<string>24.0.0</string>
 				<key>Replace</key>
-				<data>
-				/w0AAAAAkJCQkJB1AA==
-				</data>
+				<data>/w0AAAAAkJCQkJB1AA==</data>
 				<key>ReplaceMask</key>
-				<data>
-				//8AAAAA////////AA==
-				</data>
+				<data>//8AAAAA////////AA==</data>
 				<key>Skip</key>
 				<integer>0</integer>
 			</dict>
