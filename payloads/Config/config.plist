@@ -2817,7 +2817,7 @@
 				<key>TextMode</key>
 				<false/>
 				<key>FullNvramAccess</key>
-				<false/>
+				<true/>
 			</dict>
 			<dict>
 				<key>Arguments</key>
