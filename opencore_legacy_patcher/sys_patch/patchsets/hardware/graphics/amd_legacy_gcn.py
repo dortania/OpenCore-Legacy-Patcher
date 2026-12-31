@@ -16,11 +16,6 @@ from .....datasets.os_data import os_data
 class AMDLegacyGCN(BaseHardware):
 
 
-    @property
-    def _extended(self) -> bool:
-        # in Ventura and newer, user space bundles are compiled for x86_64h, which is unusable on non-AVX2
-        return "AVX2" not in self._computer.cpu.leafs
-
     def name(self) -> str:
         """
         Display name for end users
@@ -66,13 +61,6 @@ class AMDLegacyGCN(BaseHardware):
         return not self.native_os()
 
 
-    def requires_unpatch(self, oclp_plist: dict) -> bool:
-        # new slim architecture needs userspace to be preserved
-        if self._extended:
-            return False
-        old = oclp_plist.get("AMD Legacy GCN", {}).get(PatchType.OVERWRITE_SYSTEM_VOLUME, {})
-        return "AMD Legacy GCN Extended" in oclp_plist or "AMDMTLBronzeDriver.bundle" in old.get("/System/Library/Extensions", {})
-
     def _x4000_abi(self) -> str:
         if self._xnu_major == os_data.ventura:
             return "22"
@@ -84,7 +72,6 @@ class AMDLegacyGCN(BaseHardware):
         """
         Model specific patches
         """
-        # AMD never actually removed GCN 1-3 support from Bronze and OpenGL, so keep them stock
         extensions = {
             "AMD7000Controller.kext":        "12.7.6",
             "AMD8000Controller.kext":        "12.7.6",
@@ -95,8 +82,8 @@ class AMDLegacyGCN(BaseHardware):
             "AMDFramebuffer.kext":           "12.7.6" if self._xnu_float < self.macOS_13_3 else "12.7.6-GCN",
             "AMDSupport.kext":               "12.7.6",
 
-            "AMDRadeonVADriver.bundle":      "12.7.6" if self._extended else "12.7.6-GCN",
-            "AMDRadeonVADriver2.bundle":     "12.7.6" if self._extended else "12.7.6-GCN",
+            "AMDRadeonVADriver.bundle":      "12.7.6",
+            "AMDRadeonVADriver2.bundle":     "12.7.6",
         }
         overwrite = {"/System/Library/Extensions": extensions}
         if self._xnu_major >= os_data.tahoe:
@@ -106,10 +93,7 @@ class AMDLegacyGCN(BaseHardware):
             }
 
         patches = {"AMD Legacy GCN": {PatchType.OVERWRITE_SYSTEM_VOLUME: overwrite}}
-        if not self._extended:
-            extensions["AMDRadeonX4000.kext"] = f"12.7.6-{self._x4000_abi()}"
-            return patches
-
+        # macOS still has GCN 1-3 in its own Bronze driver, but compiled for AVX2 only and with bugs that these are fixed for
         patches["AMD Legacy GCN Extended"] = {
             PatchType.OVERWRITE_SYSTEM_VOLUME: {
                 "/System/Library/Extensions": {
@@ -128,7 +112,6 @@ class AMDLegacyGCN(BaseHardware):
             return {}
 
         patches = MontereyGVA(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).revert_patches()
-        if self._extended:
-            patches.update(AMDOpenCL(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches())
+        patches.update(AMDOpenCL(self._xnu_major, self._xnu_minor, self._constants.detected_os_version).patches())
         patches.update(self._model_specific_patches())
         return patches
