@@ -121,6 +121,8 @@ class AMDPolaris(BaseHardware):
             "AMD Polaris": {
                 PatchType.OVERWRITE_SYSTEM_VOLUME: {
                     "/System/Library/Extensions": extensions,
+                    # Chromium 152 and newer turn down Macs from before 2016, this answers their check
+                    "/System/Library/Frameworks/ForceFeedback.framework/Versions/A": {"ForceFeedback": "LegacyMetal"},
                 },
             },
         }

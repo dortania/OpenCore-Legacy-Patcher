@@ -95,6 +95,8 @@ class IntelBroadwell(BaseHardware):
                         "AppleIntelBDWGraphicsVAME.bundle":      "12.7.6",
                         "AppleIntelGraphicsShared.bundle":       "12.7.6",
                     },
+                    # Chromium 152 and newer turn down Macs from before 2016, this answers their check
+                    "/System/Library/Frameworks/ForceFeedback.framework/Versions/A": {"ForceFeedback": "LegacyMetal"},
                 },
             },
         }

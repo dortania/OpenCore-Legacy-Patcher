@@ -98,7 +98,11 @@ class AMDLegacyGCN(BaseHardware):
             "AMDRadeonVADriver.bundle":      "12.7.6" if self._extended else "12.7.6-GCN",
             "AMDRadeonVADriver2.bundle":     "12.7.6" if self._extended else "12.7.6-GCN",
         }
-        overwrite = {"/System/Library/Extensions": extensions}
+        overwrite = {
+            "/System/Library/Extensions": extensions,
+            # Chromium 152 and newer turn down Macs from before 2016, this answers their check
+            "/System/Library/Frameworks/ForceFeedback.framework/Versions/A": {"ForceFeedback": "LegacyMetal"},
+        }
         if self._xnu_major >= os_data.tahoe:
             # AMDShared crashes in glass shader?
             overwrite["/System/Library/PrivateFrameworks/RenderBox.framework/Versions/A/Resources"] = {
